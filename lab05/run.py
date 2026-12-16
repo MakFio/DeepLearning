@@ -32,13 +32,16 @@ COLUMNS = [
     "raw_no_search", "raw_rag", "raw_verifier",
 ]
 
-SYSTEM = (
+SYSTEM_RULES = (
     "Ты отвечаешь на вопросы по материалам курса. "
     "Отвечай кратко и строго одной строкой JSON без пояснений: "
     '{"answer": "...", "source": номер}. '
     'Если ответа нет в приведенных фрагментах или ты не знаешь ответ, пиши {"answer": "нет данных", "source": null}. '
-    "Если фрагменты не приведены, поле source всегда равно null."
 )
+SYSTEM = {
+    "no_search": SYSTEM_RULES + "Фрагменты не приведены, поле source всегда null.",        # инструкция прогона без поиска
+    "rag": SYSTEM_RULES + "Номер фрагмента, из которого взят ответ, ставь в поле source.",  # инструкция поиска и проверки
+}
 
 DEVICE = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
 DTYPE = torch.float32                           # расчеты в float32
@@ -179,13 +182,14 @@ def count_tokens(tokenizer, text: str) -> int:
 
 def build_messages(question: str, context_chunks=None) -> list:
     """Собирает сообщения для прогона без поиска, с поиском или проверки."""
+    system = SYSTEM["rag"] if context_chunks else SYSTEM["no_search"]   # своя инструкция для каждого прогона
     if context_chunks:
         parts = [f"[{i}] {c['heading']}\n{c['text']}" if c["heading"] else f"[{i}] {c['text']}"
                  for i, c in enumerate(context_chunks, 1)]
         user = "Фрагменты:\n" + "\n\n".join(parts) + f"\n\nВопрос: {question}"
     else:
         user = f"Вопрос: {question}"
-    return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
 def render(tokenizer, messages: list) -> str:
