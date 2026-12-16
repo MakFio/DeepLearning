@@ -1,0 +1,44 @@
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "encoder": "intfloat/multilingual-e5-small",
+  "fast": false,
+  "k": 5,
+  "n_questions": 40,
+  "n_unanswerable": 10,
+  "n_chunks": 207,
+  "modes": {
+    "no_search": {
+      "correct": 0.0,
+      "fabricated": 0.175,
+      "refusal_correct": 1.0,
+      "refusal_wrong": 0.7667,
+      "invalid": 0,
+      "prompt_tokens": 136.6,
+      "sec_per_question": 0.623
+    },
+    "rag": {
+      "correct": 0.3,
+      "fabricated": 0.625,
+      "refusal_correct": 0.1,
+      "refusal_wrong": 0.1667,
+      "invalid": 0,
+      "prompt_tokens": 1312.3,
+      "sec_per_question": 0.563
+    },
+    "rag_verified": {
+      "correct": 0.1667,
+      "fabricated": 0.1,
+      "refusal_correct": 0.8,
+      "refusal_wrong": 0.7667,
+      "invalid": 0,
+      "prompt_tokens": 1606.8,
+      "sec_per_question": 0.911
+    }
+  },
+  "verifier": {
+    "checked": 34,
+    "flagged": 25,
+    "precision": 0.84,
+    "recall": 0.84
+  }
+}
